@@ -426,17 +426,32 @@ body { margin: 0; background-color: var(--bg);
 .clocks .cl-l, .clocks .cl-d { color: rgba(255,255,255,.85); }
 .clocks .cl-t { font-size: clamp(26px, 3vw, 34px); }
 
-/* two-column dashboard */
-.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 26px; }
-.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.col > * { margin-bottom: 0 !important; }
+/* dashboard: scene banner on top, then a tidy grid */
+.cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; margin-bottom: 26px; }
+.cols > .ridegrp { grid-column: 1 / -1; }
+#famCard { grid-column: span 5; } #jCard { grid-column: span 7; }
+#locCard { grid-column: span 7; align-self: start; }
+.stack { grid-column: span 5; display: flex; flex-direction: column; gap: 18px; min-width: 0; align-self: start; }
+.cols > *, .stack > * { margin-bottom: 0 !important; min-width: 0; }
 @media (max-width: 980px) {
   .cols { display: flex; flex-direction: column; gap: 16px; }
-  .col { display: contents; }
-  #famCard { order: 1; } #jCard { order: 2; } #locCard { order: 3; } #wxCard { order: 4; } #funCard { order: 5; }
-  .ridegrp { order: 6; } #blind { order: 7; } .remind-set { order: 8; }
+  #famCard { order: 1; } #jCard { order: 2; } .ridegrp { order: 3; } #locCard { order: 4; } .stack { order: 5; }
   .hdr .clocks { width: 100%; }
 }
+
+/* scene banner */
+.ridegrp { padding: 18px; gap: 14px; }
+.ridegrp .ride-grid { gap: 16px; }
+.ridegrp .sidev, .ridegrp .winview { aspect-ratio: 21 / 9; border-radius: 20px; }
+.ridegrp .panel-cap { margin-bottom: 8px; }
+.ridegrp .btns .hint, .ridegrp .dirrow .hint { display: none; }
+.ridebar { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; }
+.ridebar .btns { flex: none; }
+.ridebar .routebar { flex: 1 1 280px; min-width: 0; }
+.ridebar .dirrow { flex: none; margin: 0; padding: 0; }
+.scene-set { border-top: 1px solid var(--line); padding-top: 10px; }
+.scene-set summary { font-weight: 600; color: var(--muted); }
+.scene-set .hint { display: block !important; margin: 6px 0; }
 
 /* cards */
 .famcard, .jcard, .loccard, .wxcard, .funcard, .remind-set, .ridegrp, .panel { border: 0; border-radius: 24px; box-shadow: var(--shadow); }
@@ -448,7 +463,7 @@ body { margin: 0; background-color: var(--bg);
 .ridegrp { display: grid; gap: 14px; }
 .ridegrp .ridewrap { margin: 0; }
 .sidev, .winview { border: 0; border-radius: 18px; }
-.locmap { max-height: 340px; border-radius: 16px; }
+.locmap { max-height: 260px; border-radius: 16px; }
 h2 { font-size: 22px; }
 .jcard h2, .loccard h2 { font-size: 19px; }
 
@@ -497,14 +512,15 @@ section.panel { background: var(--surface); padding: 26px; }
 
 /* little life */
 @media (prefers-reduced-motion: no-preference) {
-  .hdr, .col > * { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; }
-  .col > *:nth-child(2) { animation-delay: .06s; } .col > *:nth-child(3) { animation-delay: .12s; }
-  .col > *:nth-child(4) { animation-delay: .18s; } .col > *:nth-child(5) { animation-delay: .24s; }
+  .hdr, .cols > * { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; }
+  .cols > *:nth-child(2) { animation-delay: .06s; } .cols > *:nth-child(3) { animation-delay: .12s; }
+  .cols > *:nth-child(4) { animation-delay: .18s; } .cols > *:nth-child(5) { animation-delay: .24s; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 560px) {
   .wrap { padding-block: 14px 48px; }
   .famcard, .jcard, .loccard, .ridegrp { padding: 16px; }
+  .ridegrp .sidev, .ridegrp .winview { aspect-ratio: 16 / 10; }
   .hero-head .avatar-ring { width: 60px; height: 60px; }
   .jcard .bigbtn { min-height: 96px; }
   section.panel { padding: 18px; }
@@ -893,22 +909,33 @@ section.panel { background: var(--surface); padding: 26px; }
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
-/* Lay the page out as a two-column dashboard. Only moves existing elements; nothing is renamed. */
+/* Lay the page out: scene banner on top, then a grid of cards. Only moves existing elements. */
 (function () {
   var w = document.querySelector(".wrap"); if (!w) return;
   function q(s) { return w.querySelector(s); }
-  function mk(c) { var d = document.createElement("div"); d.className = c; return d; }
+  function mk(t, c) { var d = document.createElement(t); d.className = c; return d; }
   var hero = q(".hero-head"), clocks = q("#clocks"), tabs = q("#tabs");
   var fam = q("#famCard"), j = q("#jCard"), loc = q("#locCard"), wx = q("#wxCard"), fun = q("#funCard");
   var ride = q("#ride"), rb = q("#routebar"), dir = q(".dirrow"), sc = q(".scenectl"), wn = q("#sceneWxNote"), hb = q("#homeBanner");
   var rem = q(".remind-set"), blind = q("#blind");
-  if (!(hero && clocks && tabs && fam && j && loc && wx && fun && ride && rem && blind)) return;
-  var hdr = mk("hdr"), cols = mk("cols"), L = mk("col col-l"), R = mk("col col-r"), stage = mk("ridegrp"), board = mk("board");
+  if (!(hero && clocks && tabs && fam && j && loc && wx && fun && ride && rem && blind && rb && dir && sc)) return;
+  var hdr = mk("div", "hdr"), cols = mk("div", "cols"), stack = mk("div", "stack"), stage = mk("div", "ridegrp"), board = mk("div", "board");
+  var bar = mk("div", "ridebar"), set = mk("details", "scene-set"), sum = mk("summary", "");
+  sum.textContent = "Scene settings";
   w.insertBefore(hdr, tabs); hdr.appendChild(hero); hdr.appendChild(clocks);
-  [ride, rb, dir, sc, wn, hb].forEach(function (e) { if (e) stage.appendChild(e); });
-  [stage, blind, loc].forEach(function (e) { L.appendChild(e); });
-  [fam, j, wx, fun, rem].forEach(function (e) { R.appendChild(e); });
-  cols.appendChild(L); cols.appendChild(R); w.insertBefore(cols, tabs);
+  if (hb) stage.appendChild(hb);
+  stage.appendChild(ride);
+  var pause = ride.querySelector(".btns"), rideHint = pause && pause.querySelector(".hint"), dirHint = dir.querySelector(".hint");
+  if (pause) bar.appendChild(pause);
+  bar.appendChild(rb); bar.appendChild(dir); stage.appendChild(bar);
+  set.appendChild(sum); set.appendChild(sc);
+  if (rideHint) set.appendChild(rideHint);
+  if (dirHint) set.appendChild(dirHint);
+  if (wn) set.appendChild(wn);
+  stage.appendChild(set);
+  [wx, fun, blind, rem].forEach(function (e) { stack.appendChild(e); });
+  [stage, fam, j, loc, stack].forEach(function (e) { cols.appendChild(e); });
+  w.insertBefore(cols, tabs);
   w.insertBefore(board, tabs); board.appendChild(tabs);
   [].slice.call(w.querySelectorAll(":scope > section.panel")).forEach(function (p) { board.appendChild(p); });
 })();
