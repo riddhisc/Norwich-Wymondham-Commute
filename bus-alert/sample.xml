@@ -1,0 +1,17 @@
+<Siri xmlns="http://www.siri.org.uk/siri"><ServiceDelivery><VehicleMonitoringDelivery>
+<VehicleActivity><RecordedAtTime>2026-11-26T08:29:30+00:00</RecordedAtTime><MonitoredVehicleJourney>
+ <LineRef>11</LineRef><PublishedLineName>11</PublishedLineName><DestinationName>Norwich</DestinationName><Bearing>20</Bearing>
+ <VehicleLocation><Latitude>52.6200</Latitude><Longitude>1.2960</Longitude></VehicleLocation><VehicleRef>FECS-36570</VehicleRef></MonitoredVehicleJourney></VehicleActivity>
+<VehicleActivity><RecordedAtTime>2026-11-26T08:29:30+00:00</RecordedAtTime><MonitoredVehicleJourney>
+ <LineRef>11</LineRef><PublishedLineName>11</PublishedLineName><DestinationName>Wymondham</DestinationName><Bearing>200</Bearing>
+ <VehicleLocation><Latitude>52.6200</Latitude><Longitude>1.2960</Longitude></VehicleLocation><VehicleRef>FECS-36571</VehicleRef></MonitoredVehicleJourney></VehicleActivity>
+<VehicleActivity><RecordedAtTime>2026-11-26T08:10:00+00:00</RecordedAtTime><MonitoredVehicleJourney>
+ <LineRef>11</LineRef><PublishedLineName>11</PublishedLineName><Bearing>20</Bearing>
+ <VehicleLocation><Latitude>52.6210</Latitude><Longitude>1.2965</Longitude></VehicleLocation><VehicleRef>STALE-1</VehicleRef></MonitoredVehicleJourney></VehicleActivity>
+<VehicleActivity><RecordedAtTime>2026-11-26T08:29:30+00:00</RecordedAtTime><MonitoredVehicleJourney>
+ <LineRef>21</LineRef><PublishedLineName>21</PublishedLineName><Bearing>20</Bearing>
+ <VehicleLocation><Latitude>52.6250</Latitude><Longitude>1.2980</Longitude></VehicleLocation><VehicleRef>OTHER-21</VehicleRef></MonitoredVehicleJourney></VehicleActivity>
+<VehicleActivity><RecordedAtTime>2026-11-26T08:29:30+00:00</RecordedAtTime><MonitoredVehicleJourney>
+ <LineRef>11</LineRef><PublishedLineName>11</PublishedLineName><Bearing>20</Bearing>
+ <VehicleLocation><Latitude>52.5500</Latitude><Longitude>1.2300</Longitude></VehicleLocation><VehicleRef>TOO-FAR</VehicleRef></MonitoredVehicleJourney></VehicleActivity>
+</VehicleMonitoringDelivery></ServiceDelivery></Siri>

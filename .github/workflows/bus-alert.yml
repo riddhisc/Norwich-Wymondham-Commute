@@ -1,0 +1,28 @@
+name: Bus alert
+on:
+  schedule:
+    # Every 5 minutes. GitHub may run these a few minutes late, so the default
+    # 8 minute warning leaves room. Times are UTC; the script applies UK local time.
+    - cron: "*/5 7-9,16-19 * * 1-5"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: state.json
+          key: bus-alert-state-${{ github.run_id }}
+          restore-keys: bus-alert-state-
+      - name: Check buses
+        env:
+          BODS_API_KEY: ${{ secrets.BODS_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python3 bus_alert.py

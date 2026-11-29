@@ -1,0 +1,51 @@
+{
+  "_note": "EXAMPLE VALUES. Replace the watches with his real routes and stops. Get a stop's lat/lon from its bustimes.org page: click 'Map' and read the numbers in the address, e.g. map#16/52.630154/1.298828 means lat 52.630154, lon 1.298828.",
+  "timezone": "Europe/London",
+  "windows": [
+    {
+      "start": "08:00",
+      "end": "10:00"
+    },
+    {
+      "start": "17:00",
+      "end": "20:00"
+    }
+  ],
+  "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+  ],
+  "minutes_before": 8,
+  "avg_speed_kmh": 18,
+  "max_distance_km": 3,
+  "max_age_minutes": 5,
+  "watches": [
+    {
+      "name": "Example: 11 from Upper King Street",
+      "line": "11",
+      "stop_name": "Norwich Upper King Street (Stop CP)",
+      "stop_code": "2900N12248",
+      "lat": 52.630154,
+      "lon": 1.298828,
+      "heading": null,
+      "heading_tolerance": 70
+    }
+  ],
+  "weather": {
+    "name": "Prasad",
+    "place": "Norwich",
+    "lat": 52.63,
+    "lon": 1.3,
+    "morning_hours": [
+      8,
+      10
+    ],
+    "evening_hours": [
+      17,
+      20
+    ]
+  }
+}
