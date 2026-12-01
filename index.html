@@ -544,6 +544,9 @@ section.panel { background: var(--surface); padding: 26px; }
 .undo-row .hint { flex: 1 1 200px; margin: 0; }
 .toast { pointer-events: auto; }
 .toast-undo { margin-left: 8px; padding: 5px 14px; border: 0; border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+
+.jnote { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; margin: 2px 0 8px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-weight: 600; }
+.jnote-undo { border: 0; border-radius: 999px; padding: 6px 16px; background: var(--good); color: var(--good-bg); font: inherit; font-weight: 700; cursor: pointer; flex: none; }
 </style>
 
 <div class="wrap">
@@ -610,6 +613,7 @@ section.panel { background: var(--surface); padding: 26px; }
       <button class="bigbtn" type="button" data-step="2"><span class="bl"></span><span class="bt"></span></button>
       <button class="bigbtn" type="button" data-step="3"><span class="bl"></span><span class="bt"></span></button>
     </div>
+    <div class="jnote" id="jNote" role="status" hidden></div>
     <div class="undo-row" id="jUndoRow" hidden><button class="btn small ghost" id="jUndo" type="button"></button><span class="hint">Tapped by mistake? This removes the last time you saved.</span></div>
     <div class="row"><label for="jRoute">Which bus (optional)<select id="jRoute"><option value="">Not saying</option><option>11</option><option>11A</option><option>14</option><option>6</option><option>60</option><option>Other</option></select></label></div>
     <div class="hint" id="jSum"></div>
@@ -1047,6 +1051,11 @@ section.panel { background: var(--surface); padding: 26px; }
   function pct(a, p) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.max(0, Math.ceil(p / 100 * s.length) - 1))]; }
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
   function r1(n) { return Math.round(n * 10) / 10; }
+  function jNote(msg, fn) {
+    var n = $("#jNote"); n.textContent = ""; var sp = document.createElement("span"); sp.textContent = msg; n.appendChild(sp);
+    if (fn) { var b = document.createElement("button"); b.type = "button"; b.className = "jnote-undo"; b.textContent = "Undo"; b.addEventListener("click", function () { n.hidden = true; clearTimeout(jNote.h); fn(); }); n.appendChild(b); }
+    n.hidden = false; clearTimeout(jNote.h); jNote.h = setTimeout(function () { n.hidden = true; }, 9000);
+  }
   function toastUndo(msg, fn) {
     var t = $("#toast"); t.textContent = msg + " ";
     var b = document.createElement("button"); b.type = "button"; b.className = "toast-undo"; b.textContent = "Undo";
@@ -1785,9 +1794,7 @@ section.panel { background: var(--surface); padding: 26px; }
     if (SH.mode === "doc") { sb.disabled = false; sb.textContent = state.settings.sharing ? "Stop sharing" : "Share with family"; sn.textContent = state.settings.sharing ? "Family can see your status, spot and trips. Tap to stop at any time." : "Sharing is off. Nothing leaves this phone."; }
     else { sb.disabled = true; sb.textContent = "Share with family"; sn.textContent = SH.mode === "pending" ? "Checking sign-in..." : "Not signed in, so nothing is shared. Your taps are saved on this phone only."; }
     if (j && j.route && document.activeElement !== $("#jRoute")) $("#jRoute").value = j.route;
-    if (document.activeElement && document.activeElement.closest && !document.activeElement.closest("#jCard")) {
-      ["#jT1", "#jT2", "#jT3"].forEach(function (id, i) { $(id).value = j && j["t" + (i + 1)] ? ukHM(j["t" + (i + 1)]) : ""; });
-    }
+    ["#jT1", "#jT2", "#jT3"].forEach(function (id, i) { if (document.activeElement !== $(id)) $(id).value = j && j["t" + (i + 1)] ? ukHM(j["t" + (i + 1)]) : ""; });
   }
   function note(m) { $("#locNote").textContent = m; }
   var locOpen = false;
@@ -1932,14 +1939,14 @@ section.panel { background: var(--surface); padding: 26px; }
     j[k] = Date.now();
     var rt = $("#jRoute").value; if (rt) j.route = rt;
     chg();
-    toastUndo(stepLabels(dd)[step - 1] + " saved at " + fmtZ(Date.now(), UKTZ) + " UK.", function () { setStep(day, dd, k, prev, prevRoute); armed = null; chg(); toast("Undone"); });
+    jNote(stepLabels(dd)[step - 1] + " saved at " + fmtZ(Date.now(), UKTZ) + " UK.", function () { setStep(day, dd, k, prev, prevRoute); armed = null; chg(); jNote("Undone"); });
   });
   $("#jUndo").addEventListener("click", function () {
     if (!isPrasad()) return;
     var day = ukToday(), dd = jdir, j = journeyFor(day, dd, false), ls = lastStep(j); if (!ls) return;
     var k = "t" + ls, prev = j[k], lab = stepLabels(dd)[ls - 1]; armed = null;
     setStep(day, dd, k, 0); chg();
-    toastUndo("Removed " + lab + ".", function () { setStep(day, dd, k, prev); chg(); toast("Put back " + lab + " at " + fmtZ(prev, UKTZ) + " UK"); });
+    jNote("Removed " + lab + ".", function () { setStep(day, dd, k, prev); chg(); jNote("Put back " + lab + " at " + fmtZ(prev, UKTZ) + " UK."); });
   });
   $("#jDir").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-jd]"); if (!b) return;
@@ -1956,16 +1963,16 @@ section.panel { background: var(--surface); padding: 26px; }
       if (v) { var ms = ukToMs(day, v); if (ms > Date.now() + 60000) { future = true; return; } if (!before[k] || ukHM(before[k]) !== v) { setStep(day, dd, k, ms); any = true; } }
       else if (before[k]) { setStep(day, dd, k, 0); any = true; }
     });
-    if (future) toast("That time is in the future");
-    else if (any) { chg(); toastUndo("Times saved.", function () { ["t1", "t2", "t3"].forEach(function (k) { setStep(day, dd, k, before[k]); }); chg(); toast("Undone"); }); }
-    else toast("Nothing changed");
+    if (future) jNote("That time is in the future.");
+    else if (any) { chg(); jNote("Times saved.", function () { ["t1", "t2", "t3"].forEach(function (k) { setStep(day, dd, k, before[k]); }); chg(); jNote("Undone"); }); }
+    else jNote("Nothing changed.");
   });
   $("#jClear").addEventListener("click", function () {
     var b = this;
     if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Sure? Tap again"; setTimeout(function () { delete b.dataset.arm; b.textContent = "Clear this trip"; }, 3000); return; }
     delete b.dataset.arm; b.textContent = "Clear this trip";
     var day = ukToday(); state.journeys = state.journeys.filter(function (j) { return !(j.date === day && j.dir === jdir); });
-    chg(); toast("Trip cleared");
+    chg(); jNote("Trip cleared.");
   });
   $("#jShare").addEventListener("click", function () {
     if (SH.mode !== "doc") return;
@@ -2415,7 +2422,7 @@ section.panel { background: var(--surface); padding: 26px; }
     var st = stageOf(u / T), lab = w.w > 0.55 ? "Rain" : w.w > 0.12 ? "Drizzle" : w.c > 0.4 ? "Cloudy" : "Clear";
     var key = st + lab;
     key += ride.wx.mode;
-    if (key !== ride.hudKey) { ride.hudKey = key; $("#hudStage").textContent = STAGE_NAMES[st] + " · " + lab + (ride.wx.mode === "live" ? "" : " (simulated)"); }
+    if (key !== ride.hudKey) { ride.hudKey = key; $("#hudStage").textContent = STAGE_NAMES[st] + " · " + lab ; }
     $("#prog").style.setProperty("--p", (u / T).toFixed(4));
   }
   function rideLoop(ts) {
