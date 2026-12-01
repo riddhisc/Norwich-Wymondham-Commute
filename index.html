@@ -480,13 +480,13 @@ h2 { font-size: 22px; }
 
 /* big journey buttons */
 .bigbtns { gap: 12px; counter-reset: st; }
-.jcard .bigbtn { counter-increment: st; position: relative; min-height: 118px; border: 0; border-radius: 20px; color: #fff; padding: 34px 8px 12px; align-content: start;
+.jcard .bigbtn { position: relative; min-height: 118px; width: 100%; height: 100%; border: 0; border-radius: 20px; color: #fff; padding: 34px 8px 12px; align-content: start;
   box-shadow: 0 16px 24px -14px rgba(60,40,140,.6); transition: transform .15s, filter .15s; }
-.jcard .bigbtn::before { content: counter(st); position: absolute; top: 10px; left: 50%; margin-left: -11px; width: 22px; height: 22px; border-radius: 50%;
+.jcard .bigbtn::before { content: attr(data-step); position: absolute; top: 10px; left: 50%; margin-left: -11px; width: 22px; height: 22px; border-radius: 50%;
   background: rgba(255,255,255,.25); font: 700 12px/22px var(--font-display); text-align: center; }
-.jcard .bigbtn:nth-child(1) { background: linear-gradient(145deg, #ffa03d, #ff5d7a); }
-.jcard .bigbtn:nth-child(2) { background: linear-gradient(145deg, #2f6bff, #7a5cff); }
-.jcard .bigbtn:nth-child(3) { background: linear-gradient(145deg, #19c2a0, #2e9e5b); }
+.jcard .bigbtn[data-step="1"] { background: linear-gradient(145deg, #ffa03d, #ff5d7a); }
+.jcard .bigbtn[data-step="2"] { background: linear-gradient(145deg, #2f6bff, #7a5cff); }
+.jcard .bigbtn[data-step="3"] { background: linear-gradient(145deg, #19c2a0, #2e9e5b); }
 .jcard .bigbtn .bt { color: rgba(255,255,255,.88); }
 .jcard .bigbtn:not(:disabled):hover { transform: translateY(-3px); filter: brightness(1.06); }
 .jcard .bigbtns .bigbtn.done { background: var(--good-bg); color: var(--good); box-shadow: none; }
@@ -547,6 +547,13 @@ section.panel { background: var(--surface); padding: 26px; }
 
 .jnote { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; margin: 2px 0 8px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-weight: 600; }
 .jnote-undo { border: 0; border-radius: 999px; padding: 6px 16px; background: var(--good); color: var(--good-bg); font: inherit; font-weight: 700; cursor: pointer; flex: none; }
+
+.bigcell { position: relative; display: grid; min-width: 0; }
+.jcard .bigbtn.done, .jcard .bigbtn.armed { padding-bottom: 42px; }
+.bundo { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 16px; border: 0; border-radius: 999px;
+  background: rgba(255,255,255,.3); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.bundo:hover { filter: brightness(1.08); }
+.jcard .bigbtn.done + .bundo { background: var(--good); color: var(--good-bg); }
 </style>
 
 <div class="wrap">
@@ -609,12 +616,10 @@ section.panel { background: var(--surface); padding: 26px; }
       <div class="seg" id="jDir" role="group" aria-label="Which journey"><button type="button" data-jd="work" aria-pressed="false">Heading to work</button><button type="button" data-jd="home" aria-pressed="false">Heading home</button></div>
     </div>
     <div class="bigbtns" id="jBtns">
-      <button class="bigbtn" type="button" data-step="1"><span class="bl"></span><span class="bt"></span></button>
-      <button class="bigbtn" type="button" data-step="2"><span class="bl"></span><span class="bt"></span></button>
-      <button class="bigbtn" type="button" data-step="3"><span class="bl"></span><span class="bt"></span></button>
+      <div class="bigcell"><button class="bigbtn" type="button" data-step="1"><span class="bl"></span><span class="bt"></span></button><button class="bundo" type="button" data-undo="1" hidden>Undo</button></div>
+      <div class="bigcell"><button class="bigbtn" type="button" data-step="2"><span class="bl"></span><span class="bt"></span></button><button class="bundo" type="button" data-undo="2" hidden>Undo</button></div>
+      <div class="bigcell"><button class="bigbtn" type="button" data-step="3"><span class="bl"></span><span class="bt"></span></button><button class="bundo" type="button" data-undo="3" hidden>Undo</button></div>
     </div>
-    <div class="jnote" id="jNote" role="status" hidden></div>
-    <div class="undo-row" id="jUndoRow" hidden><button class="btn small ghost" id="jUndo" type="button"></button><span class="hint">Tapped by mistake? This removes the last time you saved.</span></div>
     <div class="row"><label for="jRoute">Which bus (optional)<select id="jRoute"><option value="">Not saying</option><option>11</option><option>11A</option><option>14</option><option>6</option><option>60</option><option>Other</option></select></label></div>
     <div class="hint" id="jSum"></div>
     <div class="share-row"><button class="btn small ghost" id="jShare" type="button">Share with family</button><span class="hint" id="jShareNote"></span></div>
@@ -625,7 +630,7 @@ section.panel { background: var(--surface); padding: 26px; }
         <label for="jT3">Arrived (UK time)<input id="jT3" type="time"></label>
       </div>
       <p class="hint">Change a time and save. Empty a box and save to remove that step.</p>
-      <div class="btns"><button class="btn small" id="jFix" type="button">Save these times</button><button class="btn danger small" id="jClear" type="button">Clear this trip</button></div>
+      <div class="btns"><button class="btn small" id="jFix" type="button">Save these times</button><span class="hint" id="jFixMsg" role="status"></span><button class="btn danger small" id="jClear" type="button">Clear this trip</button></div>
     </details>
   </section>
 
@@ -1051,11 +1056,8 @@ section.panel { background: var(--surface); padding: 26px; }
   function pct(a, p) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.max(0, Math.ceil(p / 100 * s.length) - 1))]; }
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
   function r1(n) { return Math.round(n * 10) / 10; }
-  function jNote(msg, fn) {
-    var n = $("#jNote"); n.textContent = ""; var sp = document.createElement("span"); sp.textContent = msg; n.appendChild(sp);
-    if (fn) { var b = document.createElement("button"); b.type = "button"; b.className = "jnote-undo"; b.textContent = "Undo"; b.addEventListener("click", function () { n.hidden = true; clearTimeout(jNote.h); fn(); }); n.appendChild(b); }
-    n.hidden = false; clearTimeout(jNote.h); jNote.h = setTimeout(function () { n.hidden = true; }, 9000);
-  }
+  function fixMsg(m) { var e = $("#jFixMsg"); e.textContent = m; clearTimeout(fixMsg.h); fixMsg.h = setTimeout(function () { e.textContent = ""; }, 6000); }
+  var lastPrev = {};
   function toastUndo(msg, fn) {
     var t = $("#toast"); t.textContent = msg + " ";
     var b = document.createElement("button"); b.type = "button"; b.className = "toast-undo"; b.textContent = "Undo";
@@ -1781,10 +1783,8 @@ section.panel { background: var(--surface); padding: 26px; }
       b.querySelector(".bl").textContent = ar ? "Update to now?" : L[i];
       b.querySelector(".bt").textContent = ar ? "Tap again to confirm" : (v ? fmtZ(v, UKTZ) + " UK" : "Tap to save the time");
       b.classList.toggle("done", !!v && !ar); b.classList.toggle("armed", ar);
+      b.parentNode.querySelector(".bundo").hidden = !v;
     });
-    var ls = lastStep(j), ur = $("#jUndoRow");
-    ur.hidden = !ls;
-    if (ls) $("#jUndo").textContent = "Undo last tap: " + L[ls - 1] + " " + fmtZ(j["t" + ls], UKTZ) + " UK";
     var sum = [];
     if (j && j.t1 && j.t3 && j.t3 > j.t1) sum.push("Journey time " + Math.round((j.t3 - j.t1) / 60000) + " min (" + L[0].toLowerCase() + " to " + L[2].toLowerCase().replace("reached ", "arriving ") + ")");
     if (j && j.t2 && j.t3 && j.t3 > j.t2) sum.push("on the bus " + Math.round((j.t3 - j.t2) / 60000) + " min");
@@ -1935,18 +1935,16 @@ section.panel { background: var(--surface); padding: 26px; }
       armed = step; clearTimeout(armTimer); armTimer = setTimeout(function () { armed = null; renderJ(); }, 3500); renderJ(); return;
     }
     armed = null; clearTimeout(armTimer);
-    var prev = j[k] || 0, prevRoute = j.route || "", dd = jdir;
+    lastPrev[day + "|" + jdir + "|" + k] = j[k] || 0;
     j[k] = Date.now();
     var rt = $("#jRoute").value; if (rt) j.route = rt;
     chg();
-    jNote(stepLabels(dd)[step - 1] + " saved at " + fmtZ(Date.now(), UKTZ) + " UK.", function () { setStep(day, dd, k, prev, prevRoute); armed = null; chg(); jNote("Undone"); });
   });
-  $("#jUndo").addEventListener("click", function () {
-    if (!isPrasad()) return;
-    var day = ukToday(), dd = jdir, j = journeyFor(day, dd, false), ls = lastStep(j); if (!ls) return;
-    var k = "t" + ls, prev = j[k], lab = stepLabels(dd)[ls - 1]; armed = null;
-    setStep(day, dd, k, 0); chg();
-    jNote("Removed " + lab + ".", function () { setStep(day, dd, k, prev); chg(); jNote("Put back " + lab + " at " + fmtZ(prev, UKTZ) + " UK."); });
+  $("#jBtns").addEventListener("click", function (ev) {
+    var u = ev.target.closest(".bundo"); if (!u || !isPrasad()) return;
+    var day = ukToday(), k = "t" + u.dataset.undo, key = day + "|" + jdir + "|" + k;
+    setStep(day, jdir, k, lastPrev[key] || 0); delete lastPrev[key]; armed = null; clearTimeout(armTimer);
+    chg();
   });
   $("#jDir").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-jd]"); if (!b) return;
@@ -1963,16 +1961,16 @@ section.panel { background: var(--surface); padding: 26px; }
       if (v) { var ms = ukToMs(day, v); if (ms > Date.now() + 60000) { future = true; return; } if (!before[k] || ukHM(before[k]) !== v) { setStep(day, dd, k, ms); any = true; } }
       else if (before[k]) { setStep(day, dd, k, 0); any = true; }
     });
-    if (future) jNote("That time is in the future.");
-    else if (any) { chg(); jNote("Times saved.", function () { ["t1", "t2", "t3"].forEach(function (k) { setStep(day, dd, k, before[k]); }); chg(); jNote("Undone"); }); }
-    else jNote("Nothing changed.");
+    if (future) fixMsg("That time is in the future.");
+    else if (any) { chg(); fixMsg("Times saved."); }
+    else fixMsg("Nothing changed.");
   });
   $("#jClear").addEventListener("click", function () {
     var b = this;
     if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Sure? Tap again"; setTimeout(function () { delete b.dataset.arm; b.textContent = "Clear this trip"; }, 3000); return; }
     delete b.dataset.arm; b.textContent = "Clear this trip";
     var day = ukToday(); state.journeys = state.journeys.filter(function (j) { return !(j.date === day && j.dir === jdir); });
-    chg(); jNote("Trip cleared.");
+    chg(); fixMsg("Trip cleared.");
   });
   $("#jShare").addEventListener("click", function () {
     if (SH.mode !== "doc") return;
